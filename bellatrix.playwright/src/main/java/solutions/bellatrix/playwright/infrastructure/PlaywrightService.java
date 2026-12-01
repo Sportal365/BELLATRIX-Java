@@ -24,6 +24,7 @@ import solutions.bellatrix.playwright.configuration.WebSettings;
 import solutions.bellatrix.playwright.utilities.Settings;
 
 import java.time.ZoneId;
+import java.util.List;
 import java.util.Objects;
 
 public final class PlaywrightService {
@@ -128,6 +129,13 @@ public final class PlaywrightService {
                 default -> throw new IllegalArgumentException("Unsupported browser: " + type);
             };
             var options = new BrowserType.LaunchOptions().setHeadless(launch.headless());
+            boolean chromium = switch (type) {
+                case CHROMIUM, CHROMIUM_HEADLESS, EDGE, EDGE_HEADLESS -> true;
+                default -> false;
+            };
+            if (chromium && !launch.arguments().isEmpty()) {
+                options.setArgs(launch.arguments());
+            }
             if (type == BrowserTypes.EDGE || type == BrowserTypes.EDGE_HEADLESS) {
                 options.setChannel("msedge");
             }
@@ -147,7 +155,8 @@ public final class PlaywrightService {
         };
         boolean headlessByType = type != BrowserTypes.CHROMIUM && type != BrowserTypes.EDGE
                 && type != BrowserTypes.FIREFOX && type != BrowserTypes.WEBKIT;
-        return new LaunchOptions(type, Objects.requireNonNullElse(settings.getHeadless(), headlessByType));
+        return new LaunchOptions(type, Objects.requireNonNullElse(settings.getHeadless(), headlessByType),
+                List.copyOf(Objects.requireNonNullElse(settings.getBrowserArguments(), List.<String>of())));
     }
 
     private static Browser.NewContextOptions contextOptions(BrowserConfiguration configuration, WebSettings settings,
@@ -229,6 +238,7 @@ public final class PlaywrightService {
                                   boolean retainContext) {
     }
 
-    private record LaunchOptions(BrowserTypes type, boolean headless) {
+    /** arguments: Chromium's command-line switches (webSettings.browserArguments), for example for stable rendering. */
+    private record LaunchOptions(BrowserTypes type, boolean headless, List<String> arguments) {
     }
 }

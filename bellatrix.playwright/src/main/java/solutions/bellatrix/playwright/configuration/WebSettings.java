@@ -28,6 +28,8 @@ public class WebSettings {
     private int defaultBrowserWidth;
     private int defaultBrowserHeight;
     private Boolean headless;
+    /** Command-line switches for Chromium, for example to render screenshots the same way on every run. */
+    private List<String> browserArguments;
     private int artificialDelayBeforeAction;
     private TimeoutSettings timeoutSettings;
     private ContextSettings contextSettings;
